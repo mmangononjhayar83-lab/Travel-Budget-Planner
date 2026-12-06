@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Thank You | Travel Budget Planner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="exit-page">
+
+    <div class="exit-container">
+
+        <div class="exit-icon">
+            ✈️
+        </div>
+
+        <p class="exit-label">TRAVEL BUDGET PLANNER</p>
+
+        <h1>Thank You for Planning With Us!</h1>
+
+        <p class="exit-message">
+            Every great journey starts with a plan.
+            Thank you for using our Travel Budget Planner
+            to organize your next adventure.
+        </p>
+
+        <div class="trip-count">
+            <span class="count-number">{{ trip_count }}</span>
+            <span class="count-label">Trips Planned This Session</span>
+        </div>
+
+        <p class="farewell-message">
+            "Travel far, spend wisely, and make every
+            journey unforgettable."
+        </p>
+
+        <a href="/" class="exit-button">
+            Return to Home
+            <span>→</span>
+        </a>
+
+        <p class="exit-footer">
+            Travel Budget Planner © 2026
+        </p>
+
+    </div>
+
+</body>
+</html>

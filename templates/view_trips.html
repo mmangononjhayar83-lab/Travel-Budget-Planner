@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Existing Trips - Travel Budget Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Existing Trips</h1>
+
+    {% if trips|length == 0 %}
+
+        <div class="summary">
+            <h2>No Existing Trips Found</h2>
+            <p>Please create a new trip first.</p>
+        </div>
+
+    {% else %}
+
+        <h2>Total Trips Created: {{ trips|length }}</h2>
+
+        {% for trip in trips %}
+
+            <div class="trip-card">
+
+                <h2>Trip Number {{ loop.index }}</h2>
+
+                <p><strong>Destination:</strong> {{ trip.destination }}</p>
+
+                <p><strong>Number of Travelers:</strong> {{ trip.travelers }} people</p>
+
+                <p><strong>Travel Duration:</strong> {{ trip.travel_days }} days</p>
+
+                <hr>
+
+                <h3>Expense Breakdown</h3>
+
+                <p>Transportation: ₱{{ "%.2f"|format(trip.transportation) }}</p>
+                <p>Accommodation: ₱{{ "%.2f"|format(trip.accommodation) }}</p>
+                <p>Food: ₱{{ "%.2f"|format(trip.food) }}</p>
+                <p>Attractions: ₱{{ "%.2f"|format(trip.attractions) }}</p>
+                <p>Shopping: ₱{{ "%.2f"|format(trip.shopping) }}</p>
+                <p>Other Expenses: ₱{{ "%.2f"|format(trip.other) }}</p>
+
+                <hr>
+
+                <p><strong>Total Budget:</strong> ₱{{ "%.2f"|format(trip.budget) }}</p>
+
+                <p><strong>Total Expenses:</strong> ₱{{ "%.2f"|format(trip.total_expenses) }}</p>
+
+                <p><strong>Remaining Budget:</strong> ₱{{ "%.2f"|format(trip.remaining_budget) }}</p>
+
+                <h3>Budget Status: {{ trip.status }}</h3>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('new_trip') }}" class="button">Start New Trip</a>
+
+    <a href="{{ url_for('home') }}" class="back-button">Back to Main Menu</a>
+
+</div>
+
+</body>
+</html>
+

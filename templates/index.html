@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Travel Budget Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container home-container">
+
+        <!-- HEADER -->
+
+        <div class="home-header">
+
+            <div class="home-icon">✈️</div>
+
+            <p class="home-label">
+                TRAVEL BUDGET PLANNER
+            </p>
+
+            <h1>
+                Where Will Your Next Journey Take You?
+            </h1>
+
+            <p class="home-description">
+                Plan smarter, manage your expenses, and explore
+                the world without going over your budget.
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- MAIN MENU -->
+
+        <div class="home-menu">
+
+            <h2>Start Planning</h2>
+
+            <p class="menu-description">
+                Choose what you would like to do today.
+            </p>
+
+            <div class="menu-buttons">
+
+                <!-- NEW TRIP -->
+
+                <a href="{{ url_for('new_trip') }}" class="home-card">
+
+                    <div class="card-icon">🌍</div>
+
+                    <div class="card-content">
+
+                        <h3>Start New Trip</h3>
+
+                        <p>
+                            Create a new trip and organize your travel budget.
+                        </p>
+
+                    </div>
+
+                    <span class="card-arrow">→</span>
+
+                </a>
+
+                <!-- EXISTING TRIPS -->
+
+                <a href="{{ url_for('view_trips') }}" class="home-card">
+
+                    <div class="card-icon">📋</div>
+
+                    <div class="card-content">
+
+                        <h3>View Existing Trips</h3>
+
+                        <p>
+                            Review your saved trips and expense summaries.
+                        </p>
+
+                    </div>
+
+                    <span class="card-arrow">→</span>
+
+                </a>
+
+                <!-- EXIT -->
+
+                <a href="{{ url_for('exit_app') }}" class="home-card exit-home-card">
+
+                    <div class="card-icon">🚪</div>
+
+                    <div class="card-content">
+
+                        <h3>Exit Planner</h3>
+
+                        <p>
+                            Finish your session and return later.
+                        </p>
+
+                    </div>
+
+                    <span class="card-arrow">→</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- TRAVEL QUOTE -->
+
+        <div class="home-quote">
+
+            <p>
+                "Travel is not just about the destination,
+                but also about the journey."
+            </p>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="home-footer">
+
+            Travel Budget Planner © 2026
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

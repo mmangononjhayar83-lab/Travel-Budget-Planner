@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Trip - Travel Budget Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Start a New Trip</h1>
+
+    {% if not completed %}
+
+    <form method="POST">
+
+        <h2>Travel Information</h2>
+
+        <label>Travel Destination:</label>
+        <input type="text" name="destination" required>
+
+        <label>Number of Travelers:</label>
+        <input type="number" name="travelers" min="1" required>
+
+        <label>How Many Days Will You Stay?</label>
+        <input type="number" name="travel_days" min="1" required>
+
+
+        <h2>Travel Budget</h2>
+
+        <label>Total Travel Budget (Pesos):</label>
+        <input type="number" name="budget" min="0" step="0.01" required>
+
+
+        <h2>Expected Travel Costs</h2>
+
+        <label>Transportation Cost:</label>
+        <input type="number" name="transportation" min="0" step="0.01" required>
+
+        <label>Accommodation Cost:</label>
+        <input type="number" name="accommodation" min="0" step="0.01" required>
+
+        <label>Food Expenses:</label>
+        <input type="number" name="food" min="0" step="0.01" required>
+
+        <label>Tourist Attractions Cost:</label>
+        <input type="number" name="attractions" min="0" step="0.01" required>
+
+        <label>Shopping Cost:</label>
+        <input type="number" name="shopping" min="0" step="0.01" required>
+
+        <label>Others:</label>
+        <input type="number" name="other" min="0" step="0.01" required>
+
+
+        <button type="submit">Calculate Travel Budget</button>
+
+    </form>
+
+    {% else %}
+
+    <div class="summary">
+
+        <h2>Travel Summary</h2>
+
+        <p><strong>Destination:</strong> {{ trip.destination }}</p>
+        <p><strong>Number of Travelers:</strong> {{ trip.travelers }} people</p>
+        <p><strong>Travel Duration:</strong> {{ trip.travel_days }} days</p>
+
+        <h2>Expense Breakdown</h2>
+
+        <p>Transportation: ₱{{ "%.2f"|format(trip.transportation) }}</p>
+        <p>Accommodation: ₱{{ "%.2f"|format(trip.accommodation) }}</p>
+        <p>Food: ₱{{ "%.2f"|format(trip.food) }}</p>
+        <p>Attractions: ₱{{ "%.2f"|format(trip.attractions) }}</p>
+        <p>Shopping: ₱{{ "%.2f"|format(trip.shopping) }}</p>
+        <p>Other Expenses: ₱{{ "%.2f"|format(trip.other) }}</p>
+
+        <hr>
+
+        <p><strong>Total Budget:</strong> ₱{{ "%.2f"|format(trip.budget) }}</p>
+
+        <p><strong>Total Expenses:</strong> ₱{{ "%.2f"|format(trip.total_expenses) }}</p>
+
+        <p><strong>Remaining Budget:</strong> ₱{{ "%.2f"|format(trip.remaining_budget) }}</p>
+
+        <h2>Budget Status</h2>
+
+        <h3>{{ trip.status }}</h3>
+
+        {% if trip.remaining_budget > 0 %}
+            <p>You still have ₱{{ "%.2f"|format(trip.remaining_budget) }} pesos left.</p>
+
+        {% elif trip.remaining_budget == 0 %}
+            <p>You have no remaining budget.</p>
+
+        {% else %}
+            <p>You exceeded your budget by ₱{{ "%.2f"|format(trip.remaining_budget|abs) }} pesos.</p>
+        {% endif %}
+
+        <p>Trip Calculation Completed!</p>
+
+    </div>
+
+    <a href="{{ url_for('new_trip') }}" class="button">Create Another Trip</a>
+
+    {% endif %}
+
+    <br><br>
+
+    <a href="{{ url_for('home') }}" class="back-button">Back to Main Menu</a>
+
+</div>
+
+</body>
+</html>
+
