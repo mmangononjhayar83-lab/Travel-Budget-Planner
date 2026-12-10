@@ -1,24 +1,33 @@
 
-from flask import Flask, render_template, request, redirect, url_for
-import sqlite3
+from flask import Flask, render_template, request
+import psycopg2
+from psycopg2.extras import RealDictCursor
+import os
 
 app = Flask(__name__)
 
 
 # DATABASE CONNECTION
 def get_db_connection():
-    conn = sqlite3.connect("travel_planner.db")
-    conn.row_factory = sqlite3.Row
-    return conn
+    database_url = os.environ.get("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL environment variable is missing.")
+
+    return psycopg2.connect(
+        database_url,
+        sslmode="require",
+        cursor_factory=RealDictCursor
+    )
 
 
 # CREATE DATABASE TABLE
 def init_db():
     conn = get_db_connection()
 
-    conn.execute("""
+    conn.cursor().execute("""
         CREATE TABLE IF NOT EXISTS trips (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             destination TEXT NOT NULL,
             travelers INTEGER,
             travel_days INTEGER,
@@ -39,7 +48,7 @@ def init_db():
     conn.close()
 
 
-# CREATE THE DATABASE WHEN THE APP STARTS
+# CREATE THE DATABASE TABLE WHEN THE APP STARTS
 init_db()
 
 
@@ -111,8 +120,27 @@ def new_trip():
         # SAVE TRIP TO DATABASE
         conn = get_db_connection()
 
-        conn.execute("""
-            INSERT INTO trips (
+        try:
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                INSERT INTO trips (
+                    destination,
+                    travelers,
+                    travel_days,
+                    budget,
+                    transportation,
+                    accommodation,
+                    food,
+                    tourist_attractions,
+                    shopping,
+                    other_expenses,
+                    total_expenses,
+                    remaining_budget,
+                    budget_status
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (
                 destination,
                 travelers,
                 travel_days,
@@ -120,32 +148,18 @@ def new_trip():
                 transportation,
                 accommodation,
                 food,
-                tourist_attractions,
+                attractions,
                 shopping,
-                other_expenses,
+                other,
                 total_expenses,
                 remaining_budget,
-                budget_status
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            destination,
-            travelers,
-            travel_days,
-            budget,
-            transportation,
-            accommodation,
-            food,
-            attractions,
-            shopping,
-            other,
-            total_expenses,
-            remaining_budget,
-            status
-        ))
+                status
+            ))
 
-        conn.commit()
-        conn.close()
+            conn.commit()
+
+        finally:
+            conn.close()
 
         # DISPLAY COMPLETED TRIP
         return render_template(
@@ -166,30 +180,33 @@ def view_trips():
 
     conn = get_db_connection()
 
-    trips = conn.execute("""
-        SELECT
-            id,
-            destination,
-            travelers,
-            travel_days,
-            budget,
-            transportation,
-            accommodation,
-            food,
-            tourist_attractions AS attractions,
-            shopping,
-            other_expenses AS other,
-            total_expenses,
-            remaining_budget,
-            budget_status AS status
-        FROM trips
-        ORDER BY id DESC
-    """).fetchall()
+    try:
+        cursor = conn.cursor()
 
-    conn.close()
+        cursor.execute("""
+            SELECT
+                id,
+                destination,
+                travelers,
+                travel_days,
+                budget,
+                transportation,
+                accommodation,
+                food,
+                tourist_attractions AS attractions,
+                shopping,
+                other_expenses AS other,
+                total_expenses,
+                remaining_budget,
+                budget_status AS status
+            FROM trips
+            ORDER BY id DESC
+        """)
 
-    # CONVERT DATABASE ROWS INTO DICTIONARIES
-    trips = [dict(trip) for trip in trips]
+        trips = cursor.fetchall()
+
+    finally:
+        conn.close()
 
     return render_template(
         "view_trips.html",
@@ -203,11 +220,15 @@ def exit_app():
 
     conn = get_db_connection()
 
-    trip_count = conn.execute(
-        "SELECT COUNT(*) FROM trips"
-    ).fetchone()[0]
+    try:
+        cursor = conn.cursor()
 
-    conn.close()
+        cursor.execute("SELECT COUNT(*) AS total FROM trips")
+
+        trip_count = cursor.fetchone()["total"]
+
+    finally:
+        conn.close()
 
     return render_template(
         "exit.html",
